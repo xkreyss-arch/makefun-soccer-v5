@@ -79,12 +79,17 @@ Halaman live (tanpa ?shot) di-render headless: kickoff 0–0, jam berjalan (00:0
 ## Grader gate (wajib, LOLOS sebelum lapor)
 
 Fresh extract bundle di /tmp/grader-test-v5/bundle (read-only), dijalankan sebagai uid 65534 (nobody, setpriv), dari CWD `/` (bukan repo dir), tanpa argumen, `MAKEFUN_OUTPUT_DIR=/tmp/grader-test-v5/output{1,2}` (mode 0777):
-- Run 1 exit 0, run 2 exit 0, kedua run byte-identik, identik dengan out/ lokal. Dossier sha256: `0d0958a5ffc5f9bf446235638f2148520d0eae0af2ca7a2391220f5fda85546d` (1.054.755 byte).
+- Run 1 exit 0, run 2 exit 0, kedua run byte-identik, identik dengan out/ lokal. Dossier sha256: `c0580ef450e5ff65f6c58c76ed1f798ddb126d40dda928e3b718bf7a6c2f4144` (1.055.855 byte).
 - main.ts: TIDAK PERNAH rmSync/rmdirSync/chmodSync direktori output itu sendiri; semua path sumber dari import.meta.url; argv kosong = mode default, bukan error.
+- Catatan gate: run pertama sempat exit 1 karena izin direktori bundle (`/tmp/grader-test-v5` mode 770, file 440 — uid 65534 tidak bisa baca); BUKAN cacat main.ts. Setelah `chmod 755` + `a+rX` (tetap read-only, tanpa write), kedua run exit 0.
+
+## Kit check (sebelum lapor)
+
+`makefun check --worktree`: **5 passed** (competition_open, snapshot 29 files, license_osi MIT, entrypoint node22, dossier_size 1.055.855 byte), **1 failed** (transcripts_present — urusan koordinator, bundle dibuat saat submit, sama seperti v4), 15 skipped, 5 at-submission (repo_public, repo_owner, repo_created_after_open, commit_in_repo, duplicate_snapshot — diverifikasi saat submit; repo sudah public, commit sudah push, repo dibuat setelah bounty buka).
 
 ## Dossier
 
-- `out/dossier.json` 1.054.755 byte (< 1,5 MiB), schema makefun/dossier/v1.
+- `out/dossier.json` 1.055.855 byte (< 1,5 MiB), schema makefun/dossier/v1.
 - Source files: game/index.html + 10 src (+ package.json type module), vendored: 1 (vendor/makefun-game.ts, kit, tidak berubah), assets: none.
 - Deterministik: dua run lokal byte-identik, sama dengan dua run grader-gate.
 
