@@ -154,12 +154,16 @@ test('resetKickoff keeps score and loop stats', () => {
 });
 
 // Geometry of the four staged shots (no canvas needed — pure state).
-test('shot 1 cover: ball on the goal mouth front edge, visible at 300px', () => {
+test('shot 1 cover: ball IN the net, visible at 300px', () => {
   const { match, view } = getShot(1);
-  // On the mouth's front edge (net box 1202..1228): half on green grass,
-  // NOT deep in the white mesh — the v4 re-test proved a deep-mesh ball
-  // vanishes at 300px. Drawn big (r 15) with a hard glow.
-  assert.ok(match.ball.x >= 1195 && match.ball.x <= 1210, `ball x ${match.ball.x}`);
+  // IN the net, not on the line: goal line 1228, net box 1228..1254.
+  // Centre 12px past the line, right edge at the back post. The v5
+  // front-edge position (x 1202) read as a near-miss to all 4 brains.
+  // NOT the v4 failure either: v4's ball sat over green + white mesh
+  // (white-on-white); here the net's back half lies over the dark side
+  // stand, so the white ball + dark outline reads white-on-dark at
+  // 300px. Drawn big (r 15) with a hard glow.
+  assert.ok(match.ball.x >= 1235 && match.ball.x <= 1245, `ball x ${match.ball.x}`);
   assert.ok(Math.abs(match.ball.y - PITCH.cy) < 60);
   assert.equal(view.ballR, 15);
   assert.deepEqual(match.score, { BLU: 2, RED: 1 });

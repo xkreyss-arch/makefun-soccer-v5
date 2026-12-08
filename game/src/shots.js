@@ -31,10 +31,20 @@ function baseStats(match, over) {
 // Shot 1 — COVER: GOAL from the through pass, 34:24, BLU 2–1 RED.
 // Lane from BUDI #10 (centre) to ARIF #9 (right box) runs through empty
 // grass: RED #3 (880,250) and RED #2 (950,318) sit well off the line.
-// Ball ON the goal mouth's front edge (x 1202, net box 1202..1228):
-// half against green grass, half in the net — Viper's v4 re-test proved
-// a ball deep in the white mesh vanishes at 300px, so the ball sits
-// here, drawn big (r 15) with a hard glow, instead of deep in the mesh.
+// Ball DEEP IN THE NET (x 1240, goal line 1228, net box 1228..1254):
+// centre 12px past the line, 83% of the ball past it, right edge kissing
+// the back post (1254) — unambiguously a goal, not a near-miss. This is
+// NOT the v4 failure: v4's ball (1230,411) sat over GREEN pitch + white
+// mesh (white-on-white, vanished at 300px). Here the net's back half
+// (1236..1254) lies over the DARK navy side stand, so the white ball +
+// 3px dark outline + black patches reads white-on-DARK at 300px; only a
+// 3px sliver stays left of the line. Mesh lines stay visible around the
+// ball (drawn before it) = ball seen through the mesh. A short fading
+// trail crosses the line behind the ball (motion into the net — the
+// ripple cue available via the view levers); crowd standing 0.6 +
+// confetti fire at the goal moment. Keeper JOKO (1150,448) dived the
+// wrong way, 90px clear of the ball. r stays 15: position is the one
+// variable, not size.
 export function shotCover() {
   const m = newMatch();
   m.clock = 34.4 * (4 / 3); // 34:24 of match clock (120s = 90:00)
@@ -59,15 +69,22 @@ export function shotCover() {
   place(m, 'RED-7', 560, 300);
   place(m, 'RED-8', 700, 585);
   place(m, 'RED-5', 800, 560);
-  m.ball = { x: 1202, y: 402, z: 0, vx: 0, vy: 0, trail: [] };
+  // Ball IN the net: centre 12px past the goal line (1228), deep in the
+  // net box (1228..1254), right edge at the back post. Motion trail
+  // crosses the line behind it; keeper already beaten (see above).
+  m.ball = { x: 1240, y: 402, z: 0, vx: 0, vy: 0, trail: [] };
   return {
     match: m,
     view: {
       ballR: 15,
       throughLane: { from: { x: 640, y: 440 }, to: { x: 1092, y: 380 } },
       tags: [{ x: 830, y: 305, text: 'SPLIT!' }],
+      // Fading motion streak: ball's path across the goal line into the
+      // net (rendered by drawBall via view.ballTrail; first dot sits
+      // clear of the goal-line post at x 1228).
+      ballTrail: [{ x: 1216, y: 402 }, { x: 1198, y: 402 }, { x: 1182, y: 402 }],
       confetti: 11,
-      standing: 0.35,
+      standing: 0.6,
     },
   };
 }
